@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Wrapper: abre o kitty com a barra de título sem texto.
+# Remova este arquivo para voltar ao normal.
+REAL=/usr/bin/kitty
+case "${1-}" in
+  +*|@*|--version|-v|--help|-h|--debug-*) exec "$REAL" "$@" ;;
+esac
+for a in "$@"; do
+  case "$a" in --title|--title=*|-T|-T*) exec "$REAL" "$@" ;; esac
+done
+exec "$REAL" --title " " "$@"
