@@ -15,6 +15,9 @@ _path_prepend "$HOME/.local/go/bin"
 
 # Android SDK
 export ANDROID_HOME="$HOME/Android/Sdk"
+# JDK 21 (Temurin) para o Gradle do React Native; o Fedora 45 só empacota o 25+
+export JAVA_HOME="$HOME/.local/share/jdks/jdk-21.0.13.1+2"
+_path_prepend "$JAVA_HOME/bin"
 _path_prepend "$ANDROID_HOME/emulator"
 _path_prepend "$ANDROID_HOME/platform-tools"
 _path_prepend "$ANDROID_HOME/cmdline-tools/latest/bin"
