@@ -52,7 +52,7 @@ step_system() {
   fi
   sudo dnf install -y \
     docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin \
-    gcc kitty zsh nautilus-python unzip curl git
+    gcc kitty zsh nautilus-python unzip curl git gnome-shell-extension-appindicator
   sudo systemctl enable --now docker
   sudo usermod -aG docker "$USER"
   c_ok "Docker instalado (saia e entre na sessão para usar sem sudo)"
@@ -123,7 +123,53 @@ step_android() {
   [ -w /dev/kvm ] || c_warn "/dev/kvm sem acesso: o emulador vai ficar lento"
 }
 
-step_tools() { step_nvm; step_rust; step_go; step_android; }
+step_android_studio() {
+  c_info "Android Studio (versão estável mais recente)"
+  local dir="$HOME/.local/share/android-studio" json info url sum
+  json="$(curl -fsSL https://jb.gg/android-studio-releases-list.json)"
+  info="$(python3 -I -c '
+import json,sys
+for it in json.load(sys.stdin)["content"]["item"]:
+    if it.get("channel")=="Release":
+        for d in it["download"]:
+            if d["link"].endswith("linux.tar.gz"): print(d["link"], d["checksum"], it["build"]); sys.exit()
+' <<<"$json")"
+  read -r url sum ver <<<"$info"
+  if [ -f "$dir/product-info.json" ] && grep -qF "\"$ver\"" "$dir/product-info.json"; then
+    c_ok "já instalado ($ver)"
+  else
+    curl -fL --progress-bar "$url" -o "$TMP/studio.tar.gz"
+    echo "$sum  $TMP/studio.tar.gz" | sha256sum -c --quiet -
+    rm -rf "$dir"; mkdir -p "$HOME/.local/share"
+    tar -xzf "$TMP/studio.tar.gz" -C "$HOME/.local/share"
+  fi
+  mkdir -p "$HOME/.local/bin" "$HOME/.local/share/applications"
+  ln -sf "$dir/bin/studio" "$HOME/.local/bin/studio"
+  cat > "$HOME/.local/share/applications/android-studio.desktop" <<EOF
+[Desktop Entry]
+Type=Application
+Name=Android Studio
+Comment=IDE oficial para desenvolvimento Android
+Exec="$dir/bin/studio" %f
+Icon=$dir/bin/studio.svg
+Categories=Development;IDE;
+Terminal=false
+StartupWMClass=jetbrains-studio
+StartupNotify=true
+EOF
+  c_ok "Android Studio em $dir (comando: studio)"
+}
+
+step_docker_desktop() {
+  c_info "Docker Desktop (pede senha do sudo)"
+  if rpm -q docker-desktop >/dev/null 2>&1; then c_ok "já instalado"; return; fi
+  curl -fL --progress-bar https://desktop.docker.com/linux/main/amd64/docker-desktop-x86_64.rpm -o "$TMP/docker-desktop.rpm"
+  rpm -K "$TMP/docker-desktop.rpm" >/dev/null
+  sudo dnf install -y "$TMP/docker-desktop.rpm"
+  c_ok "Docker Desktop instalado (abra pelo menu; ícone na barra precisa da extensão AppIndicator)"
+}
+
+step_tools() { step_nvm; step_rust; step_go; step_android; step_android_studio; }
 
 # ───────────────────────────────────────────── fonts
 step_fonts() {
@@ -184,15 +230,17 @@ step_shell() {
 
 usage() {
   sed -n '2,3p' "$0" | sed 's/^# //'
-  echo "Etapas: system (sudo), tools, fonts, kitty, nautilus, shell, all"
+  echo "Etapas: system (sudo), docker-desktop (sudo), tools, android-studio, fonts, kitty, nautilus, shell, all"
 }
 
 [ $# -eq 0 ] && { usage; exit 0; }
 for s in "$@"; do
   case "$s" in
-    all)      step_system; step_tools; step_fonts; step_kitty; step_nautilus; step_shell ;;
+    all)      step_system; step_docker_desktop; step_tools; step_fonts; step_kitty; step_nautilus; step_shell ;;
     system|tools|fonts|kitty|nautilus|shell) "step_$s" ;;
     nvm|rust|go|android) "step_$s" ;;
+    android-studio) step_android_studio ;;
+    docker-desktop) step_docker_desktop ;;
     -h|--help) usage ;;
     *) echo "etapa desconhecida: $s"; usage; exit 1 ;;
   esac

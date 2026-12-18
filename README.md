@@ -16,14 +16,15 @@ Cada etapa pode rodar sozinha e pode ser repetida sem problema:
 
 | Etapa | O que faz | sudo |
 |---|---|---|
-| `system` | Docker CE + compose/buildx, gcc, kitty, zsh, nautilus-python | sim |
-| `tools` | nvm + Node LTS, Rust (rustup), Go (última versão), Android SDK + emulador + AVD | não |
+| `system` | Docker CE + compose/buildx, gcc, kitty, zsh, nautilus-python, AppIndicator | sim |
+| `docker-desktop` | Docker Desktop (RPM oficial) | sim |
+| `tools` | nvm + Node LTS, Rust (rustup), Go (última versão), Android SDK + emulador + AVD, Android Studio | não |
 | `fonts` | JetBrains Mono Nerd Font | não |
 | `kitty` | linka a config do kitty e o wrapper de título | não |
 | `nautilus` | "Open in Kitty" no clique direito do Arquivos | não |
 | `shell` | carrega `shell/env.sh` no `~/.bashrc` e `~/.zshrc` | não |
 
-Etapas de `tools` também rodam separadas: `nvm`, `rust`, `go`, `android`.
+Etapas de `tools` também rodam separadas: `nvm`, `rust`, `go`, `android`, `android-studio`.
 
 ```bash
 ./install.sh kitty fonts     # só o terminal
@@ -40,8 +41,8 @@ As configs são **symlinks** para este repositório: editar `~/.config/kitty/kit
 - **Go** em `~/.local/go`
 - **Android SDK** em `~/Android/Sdk` com emulador e o AVD `Pixel_9_API_36` (Android 16, Google Play)
   - abrir: `emulator -avd Pixel_9_API_36`
-  - o Android Studio, se instalado depois, reconhece o mesmo SDK
-- **Docker CE** do repositório oficial
+- **Android Studio** (última versão estável, hash conferido) em `~/.local/share/android-studio`, no menu de apps e no comando `studio` — usa o mesmo SDK
+- **Docker CE** do repositório oficial e **Docker Desktop** (o ícone na barra do GNOME usa a extensão AppIndicator)
 
 Variáveis de ambiente ficam em [`shell/env.sh`](shell/env.sh) (funciona em bash e zsh).
 
