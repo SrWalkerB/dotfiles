@@ -55,6 +55,14 @@ step_system() {
     gcc kitty zsh nautilus-python unzip curl git gnome-shell-extension-appindicator
   sudo systemctl enable --now docker
   sudo usermod -aG docker "$USER"
+  # ícones de bandeja (Docker Desktop, Discord...) no GNOME
+  local ext=appindicatorsupport@rgcjonas.gmail.com cur
+  cur="$(gsettings get org.gnome.shell enabled-extensions)"
+  if ! grep -q "$ext" <<<"$cur"; then
+    cur="${cur%]}"; [ "$cur" = "@as [" ] && cur="["
+    [ "$cur" = "[" ] && cur="['$ext']" || cur="$cur, '$ext']"
+    gsettings set org.gnome.shell enabled-extensions "$cur"
+  fi
   c_ok "Docker instalado (saia e entre na sessão para usar sem sudo)"
 }
 
